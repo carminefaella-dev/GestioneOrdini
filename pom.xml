@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>esercitazione01</artifactId>
+	<artifactId>gestioneOrdini</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>esercitazione01</name>
+	<name>gestioneOrdini</name>
 	<description>Esercitazione Backend - Gestione Ordini</description>
 
 	<properties>
@@ -57,6 +57,11 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
 		</dependency>
 	</dependencies>
 
