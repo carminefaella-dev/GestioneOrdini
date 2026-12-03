@@ -1,0 +1,7 @@
+CREATE TABLE ordine (
+    id BIGSERIAL PRIMARY KEY,
+    codice_ordine VARCHAR(255) NOT NULL UNIQUE,
+    data_ordine TIMESTAMP NOT NULL,
+    totale DOUBLE PRECISION NOT NULL,
+    stato VARCHAR(50) NOT NULL
+);
