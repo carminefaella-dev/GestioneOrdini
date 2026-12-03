@@ -26,7 +26,8 @@ public class OrdineService {
     private final OrdineMapper mapper;
 
     public OrdineResponseDTO creaOrdine(OrdineRequestDTO requestDTO) {
-        log.info("Creazione nuovo ordine per il cliente: {} {}", requestDTO.getNomeCliente(), requestDTO.getCognomeCliente());
+        log.info("Creazione nuovo ordine per prodotto: {}, quantità: {}",
+                requestDTO.getProdotto(), requestDTO.getQuantita());
 
         OrdineEntity entity = mapper.toEntity(requestDTO);
 
@@ -44,21 +45,21 @@ public class OrdineService {
     }
 
     public OrdineResponseDTO getOrdineById(Long id) {
-        log.info("Ricerca ordine con ID: {}", id);
+        log.debug("Ricerca ordine con ID: {}", id);
         OrdineEntity entity = repository.findById(id)
                 .orElseThrow(() -> {
-                    log.error("Ordine non trovato con ID: {}", id);
+                    log.warn("Ordine non trovato con ID: {}", id);
                     return new OrdineNotFoundException("L'ordine con ID " + id + " non è stato trovato.");
                 });
         return mapper.toDto(entity);
     }
 
     public List<OrdineResponseDTO> getOrdini(StatoOrdine stato) {
-        log.info("Ricerca ordini con filtro stato: {}", stato != null ? stato : "NESSUN FILTRO");
+        log.debug("Ricerca ordini con filtro stato: {}", stato != null ? stato : "NESSUN FILTRO");
 
         List<OrdineEntity> ordini = (stato == null) ? repository.findAll() : repository.findByStato(stato);
 
-        log.info("Trovati {} ordini", ordini.size());
+        log.info("Recuperati {} ordini (filtro stato: {})", ordini.size(), stato != null ? stato : "NESSUNO");
 
         return ordini.stream()
                 .map(mapper::toDto)
@@ -70,18 +71,18 @@ public class OrdineService {
 
         OrdineEntity entity = repository.findById(id)
                 .orElseThrow(() -> {
-                    log.error("Impossibile aggiornare. Ordine non trovato con ID: {}", id);
+                    log.warn("Impossibile aggiornare. Ordine non trovato con ID: {}", id);
                     return new OrdineNotFoundException("L'ordine con ID " + id + " non è stato trovato.");
                 });
 
         StatoOrdine nuovoStato = StatoOrdine.fromString(nuovoStatoStr);
         if (nuovoStato == null) {
-            log.error("Stato in input non valido: {}", nuovoStatoStr);
-            throw new TransizioneNonConsentitaException("Lo stato '" + nuovoStatoStr + "' non è un valore valido.");
+            log.warn("Stato in input non valido per ordine ID {}: {}", id, nuovoStatoStr);
+            throw new IllegalArgumentException("Lo stato '" + nuovoStatoStr + "' non è un valore valido.");
         }
 
         if (!entity.getStato().canTransitionTo(nuovoStato)) {
-            log.error("Transizione di stato non consentita. Da {} a {}", entity.getStato(), nuovoStato);
+            log.warn("Transizione di stato non consentita per ordine ID {}. Da {} a {}", id, entity.getStato(), nuovoStato);
             throw new TransizioneNonConsentitaException(
                     String.format("Non è possibile passare dallo stato %s allo stato %s", entity.getStato().getDescrizione(), nuovoStato.getDescrizione())
             );
@@ -95,7 +96,7 @@ public class OrdineService {
     }
 
     public List<StatisticaStatoDTO> getStatisticheStato() {
-        log.info("Recupero statistiche ordini raggruppate per stato");
+        log.debug("Recupero statistiche ordini raggruppate per stato");
         return repository.countOrdiniByStato();
     }
 }

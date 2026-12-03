@@ -7,13 +7,14 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "ORDERS")
+@Table(name = "ORDINE")
 @NoArgsConstructor
 @Data
 public class OrdineEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String codiceOrdine;
     private String nomeCliente;
     private String cognomeCliente;
@@ -26,6 +27,9 @@ public class OrdineEntity {
     private Integer quantita;
     private Double prezzoUnitario;
     private Double totale;
+
+    @Enumerated(EnumType.STRING)
     private StatoOrdine stato;
+
     private LocalDateTime dataOrdine;
 }
